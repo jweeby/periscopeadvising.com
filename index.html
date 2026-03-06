@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Technoselectives â Discover Your Values</title>
+    <meta name="description" content="A guided voice conversation to help you discover your core personal values. Know what matters before you choose your tech.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@elevenlabs/convai-widget-embed" async type="text/javascript"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        :root {
+            --color-bg: #FAFAF8;
+            --color-surface: #FFFFFF;
+            --color-text: #1A1A1A;
+            --color-text-secondary: #5A5A5A;
+            --color-text-tertiary: #8A8A8A;
+            --color-accent: #2D5A3D;
+            --color-accent-light: #E8F0EB;
+            --color-accent-hover: #1E3D2A;
+            --color-border: #E5E5E3;
+            --color-card-bg: #F5F5F0;
+            --font-display: 'Playfair Display', Georgia, serif;
+            --font-body: 'Inter', -apple-system, sans-serif;
+            --radius: 12px;
+            --radius-lg: 20px;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.06);
+            --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+            --shadow-lg: 0 8px 30px rgba(0,0,0,0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background-color: var(--color-bg);
+            color: var(--color-text);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* --- Hero Section --- */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 40px 24px;
+            position: relative;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--color-accent-light);
+            color: var(--color-accent);
+            padding: 8px 16px;
+            border-radius: 100px;
+            font-size: 13px;
+            font-weight: 500;
+            letter-spacing: 0.02em;
+            margin-bottom: 32px;
+        }
+
+        .hero-badge svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        .hero h1 {
+            font-family: var(--font-display);
+            font-size: clamp(36px, 6vw, 64px);
+            font-weight: 600;
+            line-height: 1.1;
+            margin-bottom: 24px;
+            max-width: 700px;
+            color: var(--color-text);
+        }
+
+        .hero p {
+            font-size: clamp(16px, 2vw, 20px);
+            color: var(--color-text-secondary);
+            max-width: 540px;
+            margin-bottom: 48px;
+            line-height: 1.7;
+        }
+
+        .start-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            background: var(--color-accent);
+            color: white;
+            border: none;
+            padding: 18px 36px;
+            border-radius: 100px;
+            font-size: 17px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: var(--font-body);
+            box-shadow: var(--shadow-md);
+        }
+
+        .start-btn:hover {
+            background: var(--color-accent-hover);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .start-btn svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        .hero-details {
+            margin-top: 48px;
+            display: flex;
+            gap: 32px;
+            color: var(--color-text-tertiary);
+            font-size: 14px;
+        }
+
+        .hero-details span {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* --- Conversation Section --- */
+        .conversation-section {
+            display: none;
+            min-height: 100vh;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 24px;
+            text-align: center;
+        }
+
+        .conversation-section.active {
+            display: flex;
+        }
+
+        .conversation-header {
+            margin-bottom: 40px;
+        }
+
+        .conversation-header h2 {
+            font-family: var(--font-display);
+            font-size: 28px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .conversation-header p {
+            color: var(--color-text-secondary);
+            font-size: 16px;
+        }
+
+        .agent-container {
+            width: 100%;
+            max-width: 480px;
+            margin: 0 auto;
+        }
+
+        .visualizer-ring {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: var(--color-accent-light);
+            border: 3px solid var(--color-accent);
+            margin: 0 auto 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .visualizer-ring.speaking {
+            box-shadow: 0 0 0 12px rgba(45, 90, 61, 0.1), 0 0 0 24px rgba(45, 90, 61, 0.05);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 0 12px rgba(45, 90, 61, 0.1), 0 0 0 24px rgba(45, 90, 61, 0.05); }
+            50% { box-shadow: 0 0 0 18px rgba(45, 90, 61, 0.15), 0 0 0 36px rgba(45, 90, 61, 0.05); }
+        }
+
+        .visualizer-ring svg {
+            width: 48px;
+            height: 48px;
+            color: var(--color-accent);
+        }
+
+        .conversation-status {
+            font-size: 15px;
+            color: var(--color-text-secondary);
+            margin-bottom: 24px;
+        }
+
+        .end-btn {
+            background: none;
+            border: 1px solid var(--color-border);
+            color: var(--color-text-secondary);
+            padding: 12px 24px;
+            border-radius: 100px;
+            font-size: 14px;
+            cursor: pointer;
+            font-family: var(--font-body);
+            transition: all 0.2s ease;
+        }
+
+        .end-btn:hover {
+            border-color: var(--color-text-tertiary);
+            color: var(--color-text);
+        }
+
+        /* --- Values Card Section --- */
+        .values-section {
+            display: none;
+            min-height: 100vh;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 24px;
+        }
+
+        .values-section.active {
+            display: flex;
+        }
+
+        .values-card-wrapper {
+            width: 100%;
+            max-width: 520px;
+        }
+
+        .values-card {
+            background: var(--color-surface);
+            border-radius: var(--radius-lg);
+            padding: 48px 40px;
+            box-shadow: var(--shadow-lg);
+            text-align: center;
+            border: 1px solid var(--color-border);
+        }
+
+        .values-card-header {
+            margin-bottom: 36px;
+        }
+
+        .values-card-header .label {
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--color-accent);
+            margin-bottom: 8px;
+        }
+
+        .values-card-header h2 {
+            font-family: var(--font-display);
+            font-size: 28px;
+            font-weight: 600;
+        }
+
+        .values-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-bottom: 36px;
+            text-align: left;
+        }
+
+        .value-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+            padding: 20px;
+            background: var(--color-card-bg);
+            border-radius: var(--radius);
+            border: 1px solid var(--color-border);
+        }
+
+        .value-emoji {
+            font-size: 28px;
+            line-height: 1;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .value-content h3 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .value-content p {
+            font-size: 14px;
+            color: var(--color-text-secondary);
+            line-height: 1.5;
+        }
+
+        .values-card-footer {
+            padding-top: 24px;
+            border-top: 1px solid var(--color-border);
+            font-size: 12px;
+            color: var(--color-text-tertiary);
+        }
+
+        .values-card-footer .brand {
+            font-weight: 600;
+            color: var(--color-accent);
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin-top: 24px;
+        }
+
+        .download-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--color-accent);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 100px;
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            font-family: var(--font-body);
+            transition: all 0.2s ease;
+        }
+
+        .download-btn:hover {
+            background: var(--color-accent-hover);
+        }
+
+        .restart-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: none;
+            border: 1px solid var(--color-border);
+            color: var(--color-text-secondary);
+            padding: 14px 28px;
+            border-radius: 100px;
+            font-size: 15px;
+            cursor: pointer;
+            font-family: var(--font-body);
+            transition: all 0.2s ease;
+        }
+
+        .restart-btn:hover {
+            border-color: var(--color-text-tertiary);
+            color: var(--color-text);
+        }
+
+        /* --- How It Works --- */
+        .how-it-works {
+            display: flex;
+            gap: 40px;
+            max-width: 800px;
+            margin: 80px auto 0;
+            padding: 0 24px;
+        }
+
+        .how-step {
+            flex: 1;
+            text-align: center;
+        }
+
+        .how-step .step-number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--color-accent-light);
+            color: var(--color-accent);
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        .how-step h3 {
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .how-step p {
+            font-size: 14px;
+            color: var(--color-text-secondary);
+            line-height: 1.6;
+        }
+
+        /* --- Footer --- */
+        footer {
+            text-align: center;
+            padding: 40px 24px;
+            color: var(--color-text-tertiary);
+            font-size: 13px;
+        }
+
+        footer a {
+            color: var(--color-accent);
+            text-decoration: none;
+        }
+
+        /* --- Responsive --- */
+        @media (max-width: 640px) {
+            .how-it-works {
+                flex-direction: column;
+                gap: 24px;
+                margin-top: 48px;
+            }
+
+            .hero-details {
+                flex-direction: column;
+                gap: 12px;
+            }
+
+            .values-card {
+                padding: 32px 24px;
+            }
+
+            .card-actions {
+                flex-direction: column;
+            }
+        }
+
+        /* --- Animations --- */
+        .fade-in {
+            animation: fadeIn 0.6s ease forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Hide ElevenLabs default widget - we're using custom UI */
+        elevenlabs-convai {
+            position: fixed !important;
+            bottom: 24px !important;
+            right: 24px !important;
+            z-index: 1000 !important;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Hero / Landing -->
+    <section class="hero" id="hero">
+        <div class="hero-badge">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+            Technoselectives
+        </div>
+
+        <h1>Know your values before you choose your tech</h1>
+
+        <p>A guided voice conversation that helps you discover what you truly care about. No quiz. No checklist. Just a good conversation that surfaces the values already inside you.</p>
+
+        <button class="start-btn" id="startBtn" onclick="startConversation()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+            Start Your Values Conversation
+        </button>
+
+        <div class="hero-details">
+            <span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                15â25 minutes
+            </span>
+            <span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+                Voice conversation
+            </span>
+            <span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                Ages 12+
+            </span>
+        </div>
+
+        <div class="how-it-works">
+            <div class="how-step">
+                <div class="step-number">1</div>
+                <h3>Have a conversation</h3>
+                <p>Talk naturally with an AI guide who asks thoughtful questions about what matters to you.</p>
+            </div>
+            <div class="how-step">
+                <div class="step-number">2</div>
+                <h3>Discover your values</h3>
+                <p>Through stories and reflection, your core values surface â in your own words, not someone else's list.</p>
+            </div>
+            <div class="how-step">
+                <div class="step-number">3</div>
+                <h3>Get your values card</h3>
+                <p>Walk away with a personal values card you can download and use as a lens for your technology choices.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Conversation Screen -->
+    <section class="conversation-section" id="conversationSection">
+        <div class="conversation-header">
+            <h2>Your values conversation</h2>
+            <p>Speak naturally â Val is listening</p>
+        </div>
+
+        <div class="agent-container">
+            <div class="visualizer-ring" id="visualizerRing">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+                    <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                    <line x1="12" x2="12" y1="19" y2="22"/>
+                </svg>
+            </div>
+
+            <p class="conversation-status" id="conversationStatus">Connecting...</p>
+
+            <button class="end-btn" id="endBtn" onclick="endConversation()">End conversation</button>
+        </div>
+    </section>
+
+    <!-- Values Card Screen -->
+    <section class="values-section" id="valuesSection">
+        <div class="values-card-wrapper">
+            <div class="values-card" id="valuesCard">
+                <div class="values-card-header">
+                    <div class="label">Your Core Values</div>
+                    <h2>What matters to you</h2>
+                </div>
+
+                <div class="values-list" id="valuesList">
+                    <!-- Values will be dynamically inserted here -->
+                </div>
+
+                <div class="values-card-footer">
+                    Discovered through <span class="brand">Technoselectives</span><br>
+                    <span style="opacity: 0.7">Know your values. Choose your tech.</span>
+                </div>
+            </div>
+
+            <div class="card-actions">
+                <button class="download-btn" onclick="downloadCard()">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+                    Download Card
+                </button>
+                <button class="restart-btn" onclick="restartExperience()">
+                    Start Over
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>Technoselectives is a project of <a href="https://periscopeadvising.com" target="_blank">Periscope Advising</a></p>
+    </footer>
+
+    <!-- ElevenLabs Widget (hidden - we use our own UI) -->
+    <!-- The widget will be added dynamically when conversation starts -->
+
+    <script>
+        // ============================================
+        // CONFIGURATION â UPDATE THESE VALUES
+        // ============================================
+        const AGENT_ID = 'agent_1801kk2jstzpeqhshnxjkfqs3fwt';
+
+        // ============================================
+        // STATE
+        // ============================================
+        let conversationActive = false;
+        let discoveredValues = null;
+
+        // ============================================
+        // NAVIGATION
+        // ============================================
+        function showSection(sectionId) {
+            document.querySelectorAll('.hero, .conversation-section, .values-section').forEach(s => {
+                s.classList.remove('active');
+                if (s.classList.contains('hero')) s.style.display = 'none';
+            });
+
+            const section = document.getElementById(sectionId);
+            if (sectionId === 'hero') {
+                section.style.display = 'flex';
+            } else {
+                section.classList.add('active');
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ============================================
+        // CONVERSATION MANAGEMENT
+        // ============================================
+        function startConversation() {
+            showSection('conversationSection');
+            conversationActive = true;
+
+            // Add the ElevenLabs widget to the page
+            if (AGENT_ID === 'YOUR_AGENT_ID_HERE') {
+                // Demo mode â show placeholder
+                document.getElementById('conversationStatus').textContent = 'Agent not configured yet â add your ElevenLabs Agent ID';
+                document.getElementById('visualizerRing').classList.add('speaking');
+
+                // For demo: simulate values after 5 seconds
+                setTimeout(() => {
+                    showDemoValues();
+                }, 5000);
+                return;
+            }
+
+            // Create the ElevenLabs widget element
+            let widget = document.querySelector('elevenlabs-convai');
+            if (!widget) {
+                widget = document.createElement('elevenlabs-convai');
+                widget.setAttribute('agent-id', AGENT_ID);
+                document.body.appendChild(widget);
+            }
+
+            document.getElementById('conversationStatus').textContent = 'Listening...';
+            document.getElementById('visualizerRing').classList.add('speaking');
+        }
+
+        function endConversation() {
+            conversationActive = false;
+            document.getElementById('visualizerRing').classList.remove('speaking');
+
+            // Remove widget
+            const widget = document.querySelector('elevenlabs-convai');
+            if (widget) widget.remove();
+
+            if (discoveredValues) {
+                showValuesCard(discoveredValues);
+            } else {
+                showSection('hero');
+                document.querySelector('.hero').style.display = 'flex';
+            }
+        }
+
+        // ============================================
+        // CLIENT TOOL: present_values
+        // Called by the ElevenLabs agent at end of conversation
+        // ============================================
+        // This function will be called when the agent triggers the client tool
+        // The ElevenLabs widget dispatches events for client tool calls
+        window.addEventListener('message', function(event) {
+            if (event.data && event.data.type === 'client-tool-call' && event.data.tool === 'present_values') {
+                discoveredValues = event.data.parameters.values;
+                showValuesCard(discoveredValues);
+            }
+        });
+
+        // Also handle via the widget's built-in client tool mechanism
+        function handlePresentValues(values) {
+            discoveredValues = values;
+            showValuesCard(values);
+        }
+
+        // ============================================
+        // VALUES CARD RENDERING
+        // ============================================
+        function showValuesCard(values) {
+            const valuesList = document.getElementById('valuesList');
+            valuesList.innerHTML = '';
+
+            values.forEach((value, index) => {
+                const item = document.createElement('div');
+                item.className = 'value-item fade-in';
+                item.style.animationDelay = `${index * 0.1}s`;
+                item.innerHTML = `
+                    <div class="value-emoji">${value.emoji || 'â¦'}</div>
+                    <div class="value-content">
+                        <h3>${value.name}</h3>
+                        <p>${value.description}</p>
+                    </div>
+                `;
+                valuesList.appendChild(item);
+            });
+
+            showSection('valuesSection');
+        }
+
+        // ============================================
+        // DEMO VALUES (for testing without agent)
+        // ============================================
+        function showDemoValues() {
+            const demoValues = [
+                {
+                    name: "Real Connection",
+                    emoji: "ð¤",
+                    description: "Being deeply present with people, not just surface-level small talk"
+                },
+                {
+                    name: "Creative Freedom",
+                    emoji: "ð¨",
+                    description: "Having space to make things your own way, on your own terms"
+                },
+                {
+                    name: "Standing Up",
+                    emoji: "â",
+                    description: "Speaking out when something isn't right, even when it's uncomfortable"
+                },
+                {
+                    name: "Constant Growth",
+                    emoji: "ð±",
+                    description: "Always learning, always getting better at what matters"
+                }
+            ];
+
+            discoveredValues = demoValues;
+            showValuesCard(demoValues);
+        }
+
+        // ============================================
+        // DOWNLOAD CARD AS PNG
+        // ============================================
+        async function downloadCard() {
+            const card = document.getElementById('valuesCard');
+
+            try {
+                const canvas = await html2canvas(card, {
+                    backgroundColor: '#FFFFFF',
+                    scale: 2, // High resolution
+                    useCORS: true,
+                    logging: false,
+                    width: card.offsetWidth,
+                    height: card.offsetHeight,
+                });
+
+                const link = document.createElement('a');
+                link.download = 'my-values-technoselectives.png';
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            } catch (err) {
+                console.error('Download failed:', err);
+                alert('Download failed. Try taking a screenshot instead!');
+            }
+        }
+
+        // ============================================
+        // RESTART
+        // ============================================
+        function restartExperience() {
+            discoveredValues = null;
+            document.getElementById('valuesList').innerHTML = '';
+            document.querySelector('.hero').style.display = 'flex';
+            showSection('hero');
+            document.querySelector('.hero').style.display = 'flex';
+        }
+    </script>
+
+</body>
+</html>
